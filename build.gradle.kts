@@ -1,6 +1,8 @@
 plugins {
     kotlin("jvm") version "2.1.0"
     application
+    id("org.jetbrains.kotlinx.kover") version "0.9.11"
+    id("io.gitlab.arturbosch.detekt") version "1.23.8"
 }
 
 repositories {
@@ -30,4 +32,14 @@ kotlin {
 
 tasks.test {
     useJUnitPlatform()
+}
+
+// Static analysis: run detekt as part of `check` so a clean `build` cannot skip it.
+detekt {
+    buildUponDefaultConfig = true
+    ignoreFailures = false
+}
+
+tasks.check {
+    dependsOn(tasks.detekt)
 }
