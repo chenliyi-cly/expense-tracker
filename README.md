@@ -93,15 +93,14 @@ Non-trivial data structures used for aggregation:
 
 ## Testing and analysis results
 
-- 53 test cases, 0 failures: 34 domain, storage and application tests (validation, aggregation,
-  persistence round-trip including quoting, ordering, deletion, partial update, exit codes) and
-  19 command-line parsing tests (valid commands, short and long options, aliases, missing
-  options, invalid dates, amounts and ids, unknown commands).
-- Line coverage 95.3% (264/277), branch 84.9%, instruction 93.1%, method 93.5%, class 100%.
-- detekt 1.23.8 reports 0 unresolved findings.
-- The only suppressed detekt finding is `NestedBlockDepth` on the CSV parser, documented inline
-  and in `PROJECT_LOG.md`: the RFC 4180 quote/branch state machine is inherently nested and the
-  depth is local to that parser.
+- 73 test cases, 0 failures: 54 domain, storage and application tests (validation, aggregation,
+  persistence round-trip including quoting and embedded newlines, ordering, deletion, partial
+  update, exit codes, edge dates and amounts) and 19 command-line parsing tests (valid commands,
+  short and long options, aliases, missing options, invalid dates, amounts and ids, unknown
+  commands).
+- Line coverage 95.5% (278/291), branch 84.0%, instruction 93.3%, method 94.4%, class 100%.
+- detekt 1.23.8 reports 0 unresolved findings and no suppressions: the CSV parser was split into
+  a scanner and a record builder, so the nested state machine no longer needs an exception.
 
 ## Branching model and workflow
 
