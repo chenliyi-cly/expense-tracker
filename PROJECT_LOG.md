@@ -80,6 +80,25 @@ Decision: keep the suppression of `NestedBlockDepth` on the CSV parser. Reason: 
 quote state machine is inherently nested and the depth is local to one method; restructuring it
 would hide the state transitions rather than simplify them.
 
+### 2026-12-02 — Raising the quality of the evidence
+
+Observation: line coverage at 66.8% was the weakest part of the submission, and the persistence
+layer plus the process entry point were only exercised indirectly. `update` was also missing, so
+a wrong amount could only be corrected by deleting and re-adding the record, which changes its id.
+
+Decision: give `run()` an overload taking the data file and the output streams so exit codes can
+be tested directly, then add repository tests (round trip, quoting, malformed rows, `nextId`,
+directory creation) and application tests. Coverage rose to 95.3% of lines and 100% of classes.
+
+Decision: add `update --id` as a partial update — only the fields given are replaced, at least
+one must be given — rather than a full-record replacement, because the common correction is a
+single wrong amount or category.
+
+Decision: turn coverage into a gate rather than a report. `koverVerify` now fails the build below
+90% line coverage; the threshold was verified by temporarily raising it to 99% and confirming
+that the build fails. Reason: a report nobody enforces stops meaning anything as the deadline
+approaches.
+
 ## Open items
 
 - Ten-minute demonstration: build, tests and analysis run live, followed by questions.

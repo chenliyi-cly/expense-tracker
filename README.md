@@ -55,6 +55,9 @@ The individual tasks are still available:
 ./gradlew koverHtmlReport koverXmlReport
 ```
 
+The build also enforces a quality gate: `koverVerify` fails the build when line coverage drops
+below 90%, so a change that adds untested code cannot pass a green pipeline.
+
 ## Usage
 
 Categories: `food`, `transport`, `entertainment`, `housing`, `shopping`, `health`, `other`.
@@ -90,10 +93,11 @@ Non-trivial data structures used for aggregation:
 
 ## Testing and analysis results
 
-- 25 test cases, 0 failures: 11 domain tests (validation, aggregation, persistence round-trip,
-  ordering, deletion) and 14 command-line parsing tests (valid commands, short and long
-  options, missing options, invalid dates, amounts and ids, unknown commands).
-- Line coverage 66.8% (153/229), branch coverage 60.7%, instruction coverage 69.1% (Kover).
+- 53 test cases, 0 failures: 34 domain, storage and application tests (validation, aggregation,
+  persistence round-trip including quoting, ordering, deletion, partial update, exit codes) and
+  19 command-line parsing tests (valid commands, short and long options, aliases, missing
+  options, invalid dates, amounts and ids, unknown commands).
+- Line coverage 95.3% (264/277), branch 84.9%, instruction 93.1%, method 93.5%, class 100%.
 - detekt 1.23.8 reports 0 unresolved findings.
 - The only suppressed detekt finding is `NestedBlockDepth` on the CSV parser, documented inline
   and in `PROJECT_LOG.md`: the RFC 4180 quote/branch state machine is inherently nested and the
