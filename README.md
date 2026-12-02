@@ -115,7 +115,9 @@ Non-trivial data structures used for aggregation:
   committing build outputs, generated reports or credentials is avoided through `.gitignore`.
 
 Decisions and their reasons, plus the current state of each part of the toolchain, are recorded
-in `PROJECT_LOG.md`.
+in `PROJECT_LOG.md`. That file also states how it was compiled: it was opened on 2 December at
+the review stage, so its entries for the two preceding days are marked as reconstructed from the
+commits they name rather than presented as notes kept at the time.
 
 ## Reflection
 
