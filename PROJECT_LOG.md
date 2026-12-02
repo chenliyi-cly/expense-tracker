@@ -32,7 +32,7 @@ exposed — the entry names the commit or run that the reasoning attaches to.
 | Area | State | Evidence |
 | --- | --- | --- |
 | Repository | Public GitHub repository, `main` plus short-lived branches merged through pull requests | Branch list and PR history |
-| Branching model | Feature branches from `main`, each merged through a pull request with a merge commit | Pull requests #1–#7 |
+| Branching model | Feature branches from `main`, each merged through a pull request with a merge commit | Pull request list |
 | Build | Gradle 8.12.1 wrapper committed, Kotlin 2.1.0, JDK 21 toolchain, all versions pinned | `gradle/wrapper/gradle-wrapper.properties`, `build.gradle.kts` |
 | Clean-clone build | `./gradlew build` succeeds on a clean runner | GitHub Actions run on the tagged commit |
 | Application | `add`, `list`, `update`, `delete`, `report`, `help`; CSV persistence | `src/main`, README usage table |
