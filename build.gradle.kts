@@ -42,4 +42,7 @@ detekt {
 
 tasks.check {
     dependsOn(tasks.detekt)
+    // Coverage reports are produced by the build itself, so `gradlew build` on a clean
+    // clone leaves the HTML and XML reports under build/reports/kover/.
+    dependsOn(tasks.named("koverHtmlReport"), tasks.named("koverXmlReport"))
 }
