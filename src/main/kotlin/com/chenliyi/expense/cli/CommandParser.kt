@@ -21,6 +21,7 @@ class CommandParser {
             "help", "-h", "--help" -> Command.Help
             "list", "ls" -> Command.ListExpenses
             "delete", "rm" -> parseDelete(options)
+            "update", "edit" -> parseUpdate(options)
             "add" -> parseAdd(options)
             "report", "summary" -> parseReport(options)
             else -> throw IllegalArgumentException("Unknown command '$subcommand'.")
@@ -61,6 +62,30 @@ class CommandParser {
             throw IllegalArgumentException("Invalid amount '$amountText'. Use a number such as 12.50.", e)
         }
         return Command.Add(date, category, amount, note)
+    }
+
+    private fun parseUpdate(options: Map<String, String>): Command.Update {
+        val idText = options["id"] ?: options["i"]
+        requireNotNull(idText) { "Missing --id." }
+        val id = try {
+            idText.toLong()
+        } catch (e: NumberFormatException) {
+            throw IllegalArgumentException("Invalid id '$idText'. Use a number such as 3.", e)
+        }
+        val amountText = options["amount"] ?: options["a"]
+        val amount = amountText?.let {
+            try {
+                BigDecimal(it)
+            } catch (e: NumberFormatException) {
+                throw IllegalArgumentException("Invalid amount '$it'. Use a number such as 12.50.", e)
+            }
+        }
+        return Command.Update(
+            id = id,
+            category = options["category"] ?: options["c"],
+            amount = amount,
+            note = options["note"] ?: options["n"]
+        )
     }
 
     private fun parseReport(options: Map<String, String>): Command.Report {

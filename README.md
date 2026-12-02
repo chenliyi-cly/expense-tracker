@@ -64,6 +64,7 @@ Categories: `food`, `transport`, `entertainment`, `housing`, `shopping`, `health
 | `add --date YYYY-MM-DD --category <category> --amount <number> [--note <text>]` | Record a new expense. |
 | `list` | List all expenses, newest date first. |
 | `delete --id <id>` | Remove one expense by its identifier (alias `rm`). |
+| `update --id <id> [--category <c>] [--amount <n>] [--note <text>]` | Change selected fields of an expense (alias `edit`); omitted fields are left unchanged. |
 | `report [--month YYYY-MM]` | Show per-category and total spending for a month (current month if omitted). |
 | `help` | Print usage information. |
 

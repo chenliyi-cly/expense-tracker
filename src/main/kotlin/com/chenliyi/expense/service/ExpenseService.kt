@@ -37,6 +37,38 @@ class ExpenseService(private val repository: ExpenseRepository) {
     }
 
     /**
+     * Change the category, amount and/or note of an existing expense.
+     *
+     * Only the fields passed as non-null are replaced. Throws [IllegalArgumentException] when no
+     * field is given, when the new amount is not positive, when the new category is unknown, or
+     * when no expense has [id].
+     */
+    fun update(id: Long, category: String?, amount: BigDecimal?, note: String?): Expense {
+        require(category != null || amount != null || note != null) {
+            "Nothing to update: give --category, --amount or --note."
+        }
+        amount?.let { require(it.signum() > 0) { "Amount must be greater than zero." } }
+        val normalizedCategory = category?.let { Categories.normalize(it) }
+        normalizedCategory?.let {
+            require(Categories.isValid(it)) {
+                "Unknown category '$category'. Valid categories: ${Categories.ALL.joinToString(", ")}."
+            }
+        }
+        val expenses = repository.findAll().toMutableList()
+        val index = expenses.indexOfFirst { it.id == id }
+        require(index >= 0) { "No expense with id $id." }
+        val current = expenses[index]
+        val updated = current.copy(
+            category = normalizedCategory ?: current.category,
+            amount = amount ?: current.amount,
+            note = note?.trim() ?: current.note
+        )
+        expenses[index] = updated
+        repository.saveAll(expenses)
+        return updated
+    }
+
+    /**
      * Remove the expense with [id]. Throws [IllegalArgumentException] when no such expense exists.
      * Returns the removed expense.
      */

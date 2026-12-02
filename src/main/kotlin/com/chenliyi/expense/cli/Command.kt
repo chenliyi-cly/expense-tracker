@@ -26,6 +26,14 @@ sealed interface Command {
     /** Remove one expense by its identifier. */
     data class Delete(val id: Long) : Command
 
+    /** Change fields of an existing expense; a null field is left untouched. */
+    data class Update(
+        val id: Long,
+        val category: String?,
+        val amount: BigDecimal?,
+        val note: String?
+    ) : Command
+
     /** Show monthly totals; a null month means the current month. */
     data class Report(val month: YearMonth?) : Command
 }
