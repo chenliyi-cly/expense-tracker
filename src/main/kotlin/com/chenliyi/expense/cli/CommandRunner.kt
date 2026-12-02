@@ -36,6 +36,10 @@ class CommandRunner(
             addExpense(command)
             0
         }
+        is Command.Delete -> {
+            deleteExpense(command)
+            0
+        }
         is Command.Report -> {
             report(command)
             0
@@ -46,6 +50,12 @@ class CommandRunner(
         val expense = service.add(command.date, command.category, command.amount, command.note)
         out.println("Added expense #${expense.id}: ${expense.category} ${formatMoney(expense.amount)} " +
             "on ${expense.date}${if (expense.note.isBlank()) "" else " (${expense.note})"}")
+    }
+
+    private fun deleteExpense(command: Command.Delete) {
+        val removed = service.delete(command.id)
+        out.println("Deleted expense #${removed.id}: ${removed.category} ${formatMoney(removed.amount)} " +
+            "on ${removed.date}")
     }
 
     private fun listExpenses() {
@@ -92,6 +102,7 @@ class CommandRunner(
         out.println("Usage:")
         out.println("  expense-tracker add --date YYYY-MM-DD --category food --amount 12.50 [--note lunch]")
         out.println("  expense-tracker list")
+        out.println("  expense-tracker delete --id 3")
         out.println("  expense-tracker report [--month YYYY-MM]")
         out.println("  expense-tracker help")
         out.println()
