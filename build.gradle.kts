@@ -46,3 +46,21 @@ tasks.check {
     // clone leaves the HTML and XML reports under build/reports/kover/.
     dependsOn(tasks.named("koverHtmlReport"), tasks.named("koverXmlReport"))
 }
+
+// Quality gate: `build` fails when line coverage drops below the agreed floor, so a change
+// that adds untested code cannot be merged on a green pipeline.
+kover {
+    reports {
+        verify {
+            rule("Line coverage floor") {
+                bound {
+                    minValue = 90
+                    coverageUnits = kotlinx.kover.gradle.plugin.dsl.CoverageUnit.LINE
+                    aggregationForGroup = kotlinx.kover.gradle.plugin.dsl.AggregationType.COVERED_PERCENTAGE
+                }
+            }
+        }
+    }
+}
+
+
