@@ -106,9 +106,12 @@ Non-trivial data structures used for aggregation:
 ## Branching model and workflow
 
 - `main` always holds a buildable, tested state.
-- Every change is made on a short-lived branch cut from `main` and merged back through a pull
-  request, with the pull request describing the reason for the change. The pull-request history
-  is part of the evidence for this assignment.
+- Changes are made on a short-lived branch cut from `main` and merged back through a pull
+  request, with the pull request describing the reason for the change. This holds for every
+  change from PR #1 onwards; the seven branches of 27–28 November were merged locally and pushed
+  as merge commits before the practice started, so they have no pull request. They are listed in
+  `PROJECT_LOG.md` with their merge commits and remain on the remote, so the increments they
+  carry can still be read and diffed.
 - Branch names are prefixed by intent: `feature/` for behaviour, `fix/` for repairs, `docs/`
   for documentation.
 - The build, tests and static analysis run on every pull request and every push to `main`;
