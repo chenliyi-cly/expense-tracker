@@ -23,6 +23,9 @@ sealed interface Command {
         val note: String
     ) : Command
 
+    /** Remove one expense by its identifier. */
+    data class Delete(val id: Long) : Command
+
     /** Show monthly totals; a null month means the current month. */
     data class Report(val month: YearMonth?) : Command
 }

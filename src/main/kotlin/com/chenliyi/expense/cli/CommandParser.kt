@@ -20,6 +20,7 @@ class CommandParser {
         return when (subcommand) {
             "help", "-h", "--help" -> Command.Help
             "list", "ls" -> Command.ListExpenses
+            "delete", "rm" -> parseDelete(options)
             "add" -> parseAdd(options)
             "report", "summary" -> parseReport(options)
             else -> throw IllegalArgumentException("Unknown command '$subcommand'.")
@@ -70,5 +71,16 @@ class CommandParser {
             throw IllegalArgumentException("Invalid month '$monthText'. Use YYYY-MM.", e)
         }
         return Command.Report(month)
+    }
+
+    private fun parseDelete(options: Map<String, String>): Command.Delete {
+        val idText = options["id"] ?: options["i"]
+        requireNotNull(idText) { "Missing --id." }
+        val id = try {
+            idText.toLong()
+        } catch (e: NumberFormatException) {
+            throw IllegalArgumentException("Invalid id '$idText'. Use a number such as 3.", e)
+        }
+        return Command.Delete(id)
     }
 }

@@ -36,6 +36,19 @@ class ExpenseService(private val repository: ExpenseRepository) {
         return expense
     }
 
+    /**
+     * Remove the expense with [id]. Throws [IllegalArgumentException] when no such expense exists.
+     * Returns the removed expense.
+     */
+    fun delete(id: Long): Expense {
+        val expenses = repository.findAll().toMutableList()
+        val removed = expenses.firstOrNull { it.id == id }
+            ?: throw IllegalArgumentException("No expense with id $id.")
+        expenses.remove(removed)
+        repository.saveAll(expenses)
+        return removed
+    }
+
     /** All expenses, newest date first, ties broken by descending id. */
     fun listAll(): List<Expense> =
         repository.findAll()
