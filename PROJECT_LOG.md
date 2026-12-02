@@ -44,6 +44,30 @@ exposed — the entry names the commit or run that the reasoning attaches to.
 | Release | Annotated tag `v1.0.0` with a GitHub release | Releases page |
 | Project record | This file, created 2 December 2026; earlier entries reconstructed from the history and marked as such | This file, commit `5e65081` onwards |
 
+## Branches merged before pull requests were used
+
+The first seven branches were created on 27–28 November and merged locally with `git merge
+--no-ff`, then pushed. No pull request was opened for them, so there is no review thread to
+read: the merge commits are the only record, and they are in the history. The branches are still
+on the remote, so each increment can be diffed against `main`. Pull requests start at #1, when
+the brief was re-read and the workflow changed; every change after that point has one.
+
+| Branch | Merge commit | What it added |
+| --- | --- | --- |
+| `feature/gradle-skeleton` | `bd817aa` | Gradle Kotlin/JVM project, wrapper, entry point |
+| `feature/domain-model` | `9e80cd1` | Expense model, CSV persistence, aggregation |
+| `feature/cli` | `c288d25` | Subcommands, argument parsing, wiring |
+| `feature/tests-analysis` | `2076ae0` | Unit tests, Kover, detekt, README |
+| `feature/ci` | `b16f5bb` | GitHub Actions pipeline |
+| `fix/gradle-compatibility` | `bd4f49c` | Wrapper pinned to 8.12.1 |
+| `fix/wrapper-jar` | `e2bf31c` | Wrapper jar committed with an ignore exception |
+
+The brief asks for at least four feature branches merged through pull requests; the ten pull
+requests from #1 onwards satisfy that on their own, so the early branches are not needed to meet
+the requirement. What they cost is evidence: the first two days of work carry no review thread,
+and that cannot be supplied afterwards. Recreating the history so those branches appear to have
+been reviewed would manufacture evidence that never existed, so the gap is stated instead.
+
 ## Log
 
 ### 2026-11-27 — Repository, build baseline, domain, CLI, tests
