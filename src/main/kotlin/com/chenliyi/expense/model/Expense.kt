@@ -9,7 +9,7 @@ import java.time.LocalDate
  * @property id stable identifier assigned by the repository on creation.
  * @property date the date the expense occurred.
  * @property category one of the values defined in [Categories].
- * @property amount non-positive amount in the default currency.
+ * @property amount positive amount in the default currency.
  * @property note free-text description; may be blank.
  */
 data class Expense(
