@@ -39,6 +39,25 @@ CSV file, and reports spending by category and by month.
 
 On Windows use `gradlew.bat` instead of `./gradlew`.
 
+### Distribution
+
+`./gradlew build` also produces a runnable distribution, because `assemble` depends on `distZip`:
+
+```bash
+./gradlew build
+unzip build/distributions/expense-tracker-1.0.0.zip -d /opt
+/opt/expense-tracker-1.0.0/bin/expense-tracker add --date 2026-12-03 --category food --amount 9.80
+/opt/expense-tracker-1.0.0/bin/expense-tracker report --month 2026-12
+```
+
+On Windows the launcher is `bin\expense-tracker.bat`. The archive holds the compiled jar, the
+Kotlin runtime and both launchers, so it needs only a Java 21 runtime and no Gradle. The CI
+pipeline unpackages the archive on the runner and runs `help` from it, so a broken distribution
+fails the build rather than being discovered after release. Timestamps are dropped and entries
+are ordered, so two builds of the same commit on the same machine with the same toolchain produce
+identical bytes; that was checked by building twice and comparing SHA-256, not assumed from the
+configuration. Byte-identical output across operating systems is not claimed.
+
 ### Static analysis and coverage
 
 `./gradlew build` runs detekt through `check` and writes both coverage reports, so a clean
