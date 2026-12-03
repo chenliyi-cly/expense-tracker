@@ -41,3 +41,16 @@ jobs:
         with:
           name: detekt-report
           path: build/reports/detekt/
+
+      - name: Check the distribution starts and reports its usage
+        if: success()
+        run: |
+          unzip -q build/distributions/expense-tracker-1.0.0.zip -d /tmp/dist
+          EXPENSE_FILE=/tmp/dist/data.csv /tmp/dist/expense-tracker-1.0.0/bin/expense-tracker help
+
+      - name: Upload distribution
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: expense-tracker-distribution
+          path: build/distributions/expense-tracker-1.0.0.zip

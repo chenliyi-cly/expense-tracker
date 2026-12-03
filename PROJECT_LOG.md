@@ -42,6 +42,7 @@ exposed — the entry names the commit or run that the reasoning attaches to.
 | Static analysis | detekt 1.23.8 in `check`, 0 unresolved findings, no suppressions | `build/reports/detekt/` |
 | CI | GitHub Actions: build, test, analysis, report upload on every push to `main` and every pull request | `.github/workflows/ci.yml` |
 | Release | Annotated tag `v1.0.0` with a GitHub release | Releases page |
+| Distribution | `build` also writes `build/distributions/expense-tracker-1.0.0.zip`; CI unpacks it and runs `help` from the unpacked launcher | `build.gradle.kts`, CI run |
 | Project record | This file, created 2 December 2026; earlier entries reconstructed from the history and marked as such | This file, commit `5e65081` onwards |
 
 ## Branches merged before pull requests were used
@@ -187,6 +188,34 @@ empty category.
 
 Toolchain state: 73 tests, 0 failures; line coverage 95.5% (278/291), class 100%; detekt 0
 findings, 0 suppressions.
+
+### 2026-12-03 — The release should be something a person can run
+
+Status: written at the time.
+
+Observation: the repository could be built and the application could be launched through Gradle,
+but the only artefact a reader could take away was the source. A release that requires a Gradle
+installation is not a release another person can deploy; the brief asks for a versioned artefact
+in the second assignment, and the same argument applies to the first one.
+
+Decision: wire `distZip` into `assemble`, so `./gradlew build` writes
+`build/distributions/expense-tracker-1.0.0.zip` containing the jar, the Kotlin runtime and both
+launchers. Reason: the artefact then comes out of the same command the grader runs, rather than
+being assembled by hand at the end.
+
+Decision: the CI job unpacks the archive and runs `help` from the unpacked launcher. Reason: an
+archive that exists is not an archive that works; a broken distribution now fails the pipeline
+instead of being found after the release is published.
+
+Observation: the first attempt at a deterministic archive did not work. Disabling timestamps on
+the outer zip was not enough, because the application jar inside it still carried the build time
+in each entry; two builds gave different SHA-256 values. Decision: disable timestamps on the jar
+as well. Result: two consecutive clean builds produce byte-identical archives
+(`23E8AF09…`), checked by hashing rather than assumed from the configuration.
+
+Toolchain state: `build` produces the distribution and uploads it as a CI artefact; the README
+documents unpacking and running it; the claim of reproducibility is limited to the same machine
+and toolchain, because that is the case that was measured.
 
 ## Open items
 
