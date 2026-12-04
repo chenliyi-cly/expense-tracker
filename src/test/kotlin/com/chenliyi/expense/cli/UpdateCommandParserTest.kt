@@ -8,14 +8,14 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 
 class UpdateCommandParserTest {
-
     private val parser = CommandParser()
 
     @Test
     fun `update parses id and the given fields`() {
-        val command = parser.parse(
-            arrayOf("update", "--id", "4", "--category", "transport", "--amount", "9.50", "--note", "taxi")
-        )
+        val command =
+            parser.parse(
+                arrayOf("update", "--id", "4", "--category", "transport", "--amount", "9.50", "--note", "taxi"),
+            )
         assertIs<Command.Update>(command)
         assertEquals(4L, command.id)
         assertEquals("transport", command.category)

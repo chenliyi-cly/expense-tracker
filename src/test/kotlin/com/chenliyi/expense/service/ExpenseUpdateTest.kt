@@ -1,25 +1,28 @@
 package com.chenliyi.expense.service
 
 import com.chenliyi.expense.storage.FileCsvRepository
+import org.junit.jupiter.api.io.TempDir
 import java.math.BigDecimal
 import java.nio.file.Path
 import java.time.LocalDate
 import java.time.YearMonth
-import org.junit.jupiter.api.io.TempDir
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class ExpenseUpdateTest {
-
     @TempDir
     lateinit var tempDir: Path
 
-    private fun newService() =
-        ExpenseService(FileCsvRepository(tempDir.resolve("expenses.csv")))
+    private fun newService() = ExpenseService(FileCsvRepository(tempDir.resolve("expenses.csv")))
 
     private fun seed(service: ExpenseService) =
-        service.add(LocalDate.of(2026, 11, 1), "food", BigDecimal("10.00"), "lunch")
+        service.add(
+            LocalDate.of(2026, 11, 1),
+            "food",
+            BigDecimal("10.00"),
+            "lunch",
+        )
 
     @Test
     fun `update changes only the amount`() {

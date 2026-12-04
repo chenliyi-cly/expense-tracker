@@ -1,30 +1,32 @@
 package com.chenliyi.expense.service
 
 import com.chenliyi.expense.storage.FileCsvRepository
+import org.junit.jupiter.api.io.TempDir
 import java.math.BigDecimal
+import java.nio.file.Path
 import java.time.LocalDate
 import java.time.YearMonth
-import java.nio.file.Path
-import org.junit.jupiter.api.io.TempDir
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 
 class ExpenseServiceTest {
-
     @TempDir
     lateinit var tempDir: Path
 
-    private fun newService() =
-        ExpenseService(FileCsvRepository(tempDir.resolve("expenses.csv")))
+    private fun newService() = ExpenseService(FileCsvRepository(tempDir.resolve("expenses.csv")))
 
     @Test
     fun `add persists expense with generated id`() {
         val service = newService()
-        val expense = service.add(
-            LocalDate.of(2026, 11, 1), "food", BigDecimal("12.50"), "lunch"
-        )
+        val expense =
+            service.add(
+                LocalDate.of(2026, 11, 1),
+                "food",
+                BigDecimal("12.50"),
+                "lunch",
+            )
         assertEquals(1, expense.id)
         assertEquals(1, service.listAll().size)
     }

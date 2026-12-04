@@ -8,16 +8,21 @@ on:
 
 jobs:
   build:
+    name: build (JDK ${{ matrix.java }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        java: ['21', '23']
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up JDK 21
+      - name: Set up JDK ${{ matrix.java }}
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: ${{ matrix.java }}
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -28,28 +33,27 @@ jobs:
       - name: Build, test and analyse
         run: ./gradlew build --no-daemon
 
+      - name: Check the distribution starts and reports its usage
+        run: |
+          unzip -q build/distributions/expense-tracker-1.0.0.zip -d /tmp/dist
+          EXPENSE_FILE=/tmp/dist/data.csv /tmp/dist/expense-tracker-1.0.0/bin/expense-tracker help
+
       - name: Upload Kover coverage report
-        if: always()
+        if: always() && matrix.java == '21'
         uses: actions/upload-artifact@v4
         with:
           name: kover-report
           path: build/reports/kover/
 
       - name: Upload detekt report
-        if: always()
+        if: always() && matrix.java == '21'
         uses: actions/upload-artifact@v4
         with:
           name: detekt-report
           path: build/reports/detekt/
 
-      - name: Check the distribution starts and reports its usage
-        if: success()
-        run: |
-          unzip -q build/distributions/expense-tracker-1.0.0.zip -d /tmp/dist
-          EXPENSE_FILE=/tmp/dist/data.csv /tmp/dist/expense-tracker-1.0.0/bin/expense-tracker help
-
       - name: Upload distribution
-        if: success()
+        if: success() && matrix.java == '21'
         uses: actions/upload-artifact@v4
         with:
           name: expense-tracker-distribution

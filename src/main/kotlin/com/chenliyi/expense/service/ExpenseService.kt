@@ -14,9 +14,13 @@ import java.time.YearMonth
  * a stable, ordered view when reporting results.
  */
 class ExpenseService(private val repository: ExpenseRepository) {
-
     /** Validate and persist a new expense. Throws [IllegalArgumentException] on invalid input. */
-    fun add(date: LocalDate, category: String, amount: BigDecimal, note: String): Expense {
+    fun add(
+        date: LocalDate,
+        category: String,
+        amount: BigDecimal,
+        note: String,
+    ): Expense {
         require(amount.signum() > 0) { "Amount must be greater than zero." }
         val normalizedCategory = Categories.normalize(category)
         require(Categories.isValid(normalizedCategory)) {
@@ -24,13 +28,14 @@ class ExpenseService(private val repository: ExpenseRepository) {
         }
         val trimmedNote = note.trim()
         val expenses = repository.findAll().toMutableList()
-        val expense = Expense(
-            id = repository.nextId(),
-            date = date,
-            category = normalizedCategory,
-            amount = amount,
-            note = trimmedNote
-        )
+        val expense =
+            Expense(
+                id = repository.nextId(),
+                date = date,
+                category = normalizedCategory,
+                amount = amount,
+                note = trimmedNote,
+            )
         expenses.add(expense)
         repository.saveAll(expenses)
         return expense
@@ -43,7 +48,12 @@ class ExpenseService(private val repository: ExpenseRepository) {
      * field is given, when the new amount is not positive, when the new category is unknown, or
      * when no expense has [id].
      */
-    fun update(id: Long, category: String?, amount: BigDecimal?, note: String?): Expense {
+    fun update(
+        id: Long,
+        category: String?,
+        amount: BigDecimal?,
+        note: String?,
+    ): Expense {
         require(category != null || amount != null || note != null) {
             "Nothing to update: give --category, --amount or --note."
         }
@@ -58,11 +68,12 @@ class ExpenseService(private val repository: ExpenseRepository) {
         val index = expenses.indexOfFirst { it.id == id }
         require(index >= 0) { "No expense with id $id." }
         val current = expenses[index]
-        val updated = current.copy(
-            category = normalizedCategory ?: current.category,
-            amount = amount ?: current.amount,
-            note = note?.trim() ?: current.note
-        )
+        val updated =
+            current.copy(
+                category = normalizedCategory ?: current.category,
+                amount = amount ?: current.amount,
+                note = note?.trim() ?: current.note,
+            )
         expenses[index] = updated
         repository.saveAll(expenses)
         return updated
@@ -74,8 +85,9 @@ class ExpenseService(private val repository: ExpenseRepository) {
      */
     fun delete(id: Long): Expense {
         val expenses = repository.findAll().toMutableList()
-        val removed = expenses.firstOrNull { it.id == id }
-            ?: throw IllegalArgumentException("No expense with id $id.")
+        val removed =
+            expenses.firstOrNull { it.id == id }
+                ?: throw IllegalArgumentException("No expense with id $id.")
         expenses.remove(removed)
         repository.saveAll(expenses)
         return removed

@@ -14,7 +14,6 @@ import java.time.LocalDate
  * splits records only outside quotes, so a quoted field may span lines.
  */
 class FileCsvRepository(private val file: Path) : ExpenseRepository {
-
     private companion object {
         const val COLUMN_COUNT = 5
         const val COL_ID = 0
@@ -36,22 +35,23 @@ class FileCsvRepository(private val file: Path) : ExpenseRepository {
                     date = LocalDate.parse(fields[COL_DATE]),
                     category = fields[COL_CATEGORY],
                     amount = BigDecimal(fields[COL_AMOUNT]),
-                    note = fields[COL_NOTE]
+                    note = fields[COL_NOTE],
                 )
             }
     }
 
     override fun saveAll(expenses: List<Expense>) {
         Files.createDirectories(file.parent)
-        val lines = expenses.map { e ->
-            listOf(
-                e.id.toString(),
-                e.date.toString(),
-                e.category,
-                e.amount.toPlainString(),
-                e.note
-            ).joinToString(",") { escape(it) }
-        }
+        val lines =
+            expenses.map { e ->
+                listOf(
+                    e.id.toString(),
+                    e.date.toString(),
+                    e.category,
+                    e.amount.toPlainString(),
+                    e.note,
+                ).joinToString(",") { escape(it) }
+            }
         Files.write(file, lines, Charsets.UTF_8)
     }
 
@@ -75,17 +75,21 @@ class FileCsvRepository(private val file: Path) : ExpenseRepository {
 
     /** Accumulates records one character at a time. */
     private class RecordBuilder {
-
         private val records = mutableListOf<List<String>>()
         private var fields = mutableListOf<String>()
         private val current = StringBuilder()
         private var inQuotes = false
 
         /** Consumes the character at [index] and returns how many characters were used. */
-        fun consume(text: String, index: Int): Int =
-            if (inQuotes) consumeQuoted(text, index) else consumeBare(text, index)
+        fun consume(
+            text: String,
+            index: Int,
+        ): Int = if (inQuotes) consumeQuoted(text, index) else consumeBare(text, index)
 
-        private fun consumeQuoted(text: String, index: Int): Int {
+        private fun consumeQuoted(
+            text: String,
+            index: Int,
+        ): Int {
             val c = text[index]
             val escaped = c == '"' && index + 1 < text.length && text[index + 1] == '"'
             return when {
@@ -104,7 +108,10 @@ class FileCsvRepository(private val file: Path) : ExpenseRepository {
             }
         }
 
-        private fun consumeBare(text: String, index: Int): Int {
+        private fun consumeBare(
+            text: String,
+            index: Int,
+        ): Int {
             when (val c = text[index]) {
                 '"' -> inQuotes = true
                 ',' -> endField()
@@ -117,8 +124,10 @@ class FileCsvRepository(private val file: Path) : ExpenseRepository {
             return 1
         }
 
-        private fun lineEndingLength(text: String, index: Int): Int =
-            if (text[index] == '\r' && index + 1 < text.length && text[index + 1] == '\n') 2 else 1
+        private fun lineEndingLength(
+            text: String,
+            index: Int,
+        ): Int = if (text[index] == '\r' && index + 1 < text.length && text[index + 1] == '\n') 2 else 1
 
         private fun endField() {
             fields.add(current.toString())

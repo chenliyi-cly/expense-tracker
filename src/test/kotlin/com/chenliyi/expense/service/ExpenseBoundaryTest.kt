@@ -1,11 +1,11 @@
 package com.chenliyi.expense.service
 
 import com.chenliyi.expense.storage.FileCsvRepository
+import org.junit.jupiter.api.io.TempDir
 import java.math.BigDecimal
 import java.nio.file.Path
 import java.time.LocalDate
 import java.time.YearMonth
-import org.junit.jupiter.api.io.TempDir
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -16,7 +16,6 @@ import kotlin.test.assertTrue
  * edge of the calendar, category and note normalisation, and months with no data at all.
  */
 class ExpenseBoundaryTest {
-
     @TempDir
     lateinit var tempDir: Path
 

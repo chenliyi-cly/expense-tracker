@@ -17,5 +17,5 @@ data class Expense(
     val date: LocalDate,
     val category: String,
     val amount: BigDecimal,
-    val note: String
+    val note: String,
 )

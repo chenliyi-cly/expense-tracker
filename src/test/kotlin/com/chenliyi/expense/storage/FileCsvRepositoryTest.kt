@@ -1,18 +1,17 @@
 package com.chenliyi.expense.storage
 
 import com.chenliyi.expense.model.Expense
+import org.junit.jupiter.api.io.TempDir
 import java.math.BigDecimal
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.LocalDate
-import org.junit.jupiter.api.io.TempDir
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class FileCsvRepositoryTest {
-
     @TempDir
     lateinit var tempDir: Path
 
@@ -22,7 +21,7 @@ class FileCsvRepositoryTest {
         id: Long,
         note: String = "",
         category: String = "food",
-        amount: String = "1.00"
+        amount: String = "1.00",
     ) = Expense(id, LocalDate.of(2026, 11, 1), category, BigDecimal(amount), note)
 
     @Test
@@ -76,7 +75,7 @@ class FileCsvRepositoryTest {
         Files.write(
             file,
             listOf("1,2026-11-01,food,1.00,lunch", "", "2,2026-11-02,transport,2.50,"),
-            Charsets.UTF_8
+            Charsets.UTF_8,
         )
 
         val stored = FileCsvRepository(file).findAll()

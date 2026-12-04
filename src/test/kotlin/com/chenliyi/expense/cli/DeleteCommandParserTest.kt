@@ -6,7 +6,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 
 class DeleteCommandParserTest {
-
     private val parser = CommandParser()
 
     @Test

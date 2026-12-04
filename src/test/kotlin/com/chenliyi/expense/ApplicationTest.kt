@@ -1,16 +1,15 @@
 package com.chenliyi.expense
 
+import org.junit.jupiter.api.io.TempDir
 import java.io.ByteArrayOutputStream
 import java.io.PrintStream
 import java.nio.file.Files
 import java.nio.file.Path
-import org.junit.jupiter.api.io.TempDir
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class ApplicationTest {
-
     @TempDir
     lateinit var tempDir: Path
 
@@ -21,11 +20,12 @@ class ApplicationTest {
     private fun invoke(vararg args: String): Result {
         val out = ByteArrayOutputStream()
         val err = ByteArrayOutputStream()
-        val code = PrintStream(out, true, "UTF-8").use { outStream ->
-            PrintStream(err, true, "UTF-8").use { errStream ->
-                run(arrayOf(*args), dataFile, outStream, errStream)
+        val code =
+            PrintStream(out, true, "UTF-8").use { outStream ->
+                PrintStream(err, true, "UTF-8").use { errStream ->
+                    run(arrayOf(*args), dataFile, outStream, errStream)
+                }
             }
-        }
         return Result(code, out.toString("UTF-8"), err.toString("UTF-8"))
     }
 

@@ -6,7 +6,6 @@ import com.chenliyi.expense.model.Expense
  * Persistence boundary for expenses. Implementations load and store the full list.
  */
 interface ExpenseRepository {
-
     /** All stored expenses, in insertion order. */
     fun findAll(): List<Expense>
 

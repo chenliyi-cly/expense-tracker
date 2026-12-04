@@ -12,7 +12,6 @@ import java.time.format.DateTimeParseException
  * raises [IllegalArgumentException] with a human-readable message.
  */
 class CommandParser {
-
     fun parse(args: Array<String>): Command {
         if (args.isEmpty()) return Command.Help
         val subcommand = args[0].lowercase()
@@ -51,61 +50,67 @@ class CommandParser {
         requireNotNull(amountText) { "Missing --amount." }
         val note = options["note"] ?: options["n"] ?: ""
 
-        val date = try {
-            LocalDate.parse(dateText)
-        } catch (e: DateTimeParseException) {
-            throw IllegalArgumentException("Invalid date '$dateText'. Use YYYY-MM-DD.", e)
-        }
-        val amount = try {
-            BigDecimal(amountText)
-        } catch (e: NumberFormatException) {
-            throw IllegalArgumentException("Invalid amount '$amountText'. Use a number such as 12.50.", e)
-        }
+        val date =
+            try {
+                LocalDate.parse(dateText)
+            } catch (e: DateTimeParseException) {
+                throw IllegalArgumentException("Invalid date '$dateText'. Use YYYY-MM-DD.", e)
+            }
+        val amount =
+            try {
+                BigDecimal(amountText)
+            } catch (e: NumberFormatException) {
+                throw IllegalArgumentException("Invalid amount '$amountText'. Use a number such as 12.50.", e)
+            }
         return Command.Add(date, category, amount, note)
     }
 
     private fun parseUpdate(options: Map<String, String>): Command.Update {
         val idText = options["id"] ?: options["i"]
         requireNotNull(idText) { "Missing --id." }
-        val id = try {
-            idText.toLong()
-        } catch (e: NumberFormatException) {
-            throw IllegalArgumentException("Invalid id '$idText'. Use a number such as 3.", e)
-        }
-        val amountText = options["amount"] ?: options["a"]
-        val amount = amountText?.let {
+        val id =
             try {
-                BigDecimal(it)
+                idText.toLong()
             } catch (e: NumberFormatException) {
-                throw IllegalArgumentException("Invalid amount '$it'. Use a number such as 12.50.", e)
+                throw IllegalArgumentException("Invalid id '$idText'. Use a number such as 3.", e)
             }
-        }
+        val amountText = options["amount"] ?: options["a"]
+        val amount =
+            amountText?.let {
+                try {
+                    BigDecimal(it)
+                } catch (e: NumberFormatException) {
+                    throw IllegalArgumentException("Invalid amount '$it'. Use a number such as 12.50.", e)
+                }
+            }
         return Command.Update(
             id = id,
             category = options["category"] ?: options["c"],
             amount = amount,
-            note = options["note"] ?: options["n"]
+            note = options["note"] ?: options["n"],
         )
     }
 
     private fun parseReport(options: Map<String, String>): Command.Report {
         val monthText = options["month"] ?: options["m"] ?: return Command.Report(null)
-        val month = try {
-            YearMonth.parse(monthText)
-        } catch (e: DateTimeParseException) {
-            throw IllegalArgumentException("Invalid month '$monthText'. Use YYYY-MM.", e)
-        }
+        val month =
+            try {
+                YearMonth.parse(monthText)
+            } catch (e: DateTimeParseException) {
+                throw IllegalArgumentException("Invalid month '$monthText'. Use YYYY-MM.", e)
+            }
         return Command.Report(month)
     }
 
     private fun parseDelete(options: Map<String, String>): Command.Delete {
         val idText = options["id"] ?: options["i"]
         requireNotNull(idText) { "Missing --id." }
-        val id = try {
-            idText.toLong()
-        } catch (e: NumberFormatException) {
-            throw IllegalArgumentException("Invalid id '$idText'. Use a number such as 3.", e)
-        }
+        val id =
+            try {
+                idText.toLong()
+            } catch (e: NumberFormatException) {
+                throw IllegalArgumentException("Invalid id '$idText'. Use a number such as 3.", e)
+            }
         return Command.Delete(id)
     }
 }
