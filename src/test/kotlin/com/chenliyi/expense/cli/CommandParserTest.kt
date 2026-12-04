@@ -10,7 +10,6 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 
 class CommandParserTest {
-
     private val parser = CommandParser()
 
     @Test
@@ -25,12 +24,13 @@ class CommandParserTest {
 
     @Test
     fun `add command parses long options`() {
-        val command = parser.parse(
-            arrayOf(
-                "add", "--date", "2026-11-01", "--category", "food",
-                "--amount", "12.50", "--note", "lunch"
+        val command =
+            parser.parse(
+                arrayOf(
+                    "add", "--date", "2026-11-01", "--category", "food",
+                    "--amount", "12.50", "--note", "lunch",
+                ),
             )
-        )
         assertIs<Command.Add>(command)
         assertEquals(LocalDate.of(2026, 11, 1), command.date)
         assertEquals("food", command.category)
@@ -40,9 +40,10 @@ class CommandParserTest {
 
     @Test
     fun `add command accepts short options`() {
-        val command = parser.parse(
-            arrayOf("add", "-d", "2026-11-01", "-c", "food", "-a", "9.9")
-        )
+        val command =
+            parser.parse(
+                arrayOf("add", "-d", "2026-11-01", "-c", "food", "-a", "9.9"),
+            )
         assertIs<Command.Add>(command)
         assertEquals(BigDecimal("9.9"), command.amount)
     }

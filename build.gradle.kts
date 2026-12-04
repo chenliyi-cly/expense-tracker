@@ -3,6 +3,7 @@ plugins {
     application
     id("org.jetbrains.kotlinx.kover") version "0.9.11"
     id("io.gitlab.arturbosch.detekt") version "1.23.8"
+    id("org.jlleitschuh.gradle.ktlint") version "12.1.2"
 }
 
 repositories {
@@ -64,6 +65,8 @@ detekt {
 
 tasks.check {
     dependsOn(tasks.detekt)
+    // Formatting is checked by the build too, so a clean `build` cannot leave it to review.
+    dependsOn(tasks.named("ktlintCheck"))
     // Coverage reports are produced by the build itself, so `gradlew build` on a clean
     // clone leaves the HTML and XML reports under build/reports/kover/.
     dependsOn(tasks.named("koverHtmlReport"), tasks.named("koverXmlReport"))
@@ -84,5 +87,3 @@ kover {
         }
     }
 }
-
-

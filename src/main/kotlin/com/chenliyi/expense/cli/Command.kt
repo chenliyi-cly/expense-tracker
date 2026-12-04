@@ -8,7 +8,6 @@ import java.time.YearMonth
  * Commands understood by the command-line interface.
  */
 sealed interface Command {
-
     /** Print usage help. */
     object Help : Command
 
@@ -20,7 +19,7 @@ sealed interface Command {
         val date: LocalDate,
         val category: String,
         val amount: BigDecimal,
-        val note: String
+        val note: String,
     ) : Command
 
     /** Remove one expense by its identifier. */
@@ -31,7 +30,7 @@ sealed interface Command {
         val id: Long,
         val category: String?,
         val amount: BigDecimal?,
-        val note: String?
+        val note: String?,
     ) : Command
 
     /** Show monthly totals; a null month means the current month. */

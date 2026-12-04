@@ -13,9 +13,8 @@ import java.time.YearMonth
  */
 class CommandRunner(
     private val service: ExpenseService,
-    private val out: PrintStream = System.out
+    private val out: PrintStream = System.out,
 ) {
-
     private companion object {
         const val ID_WIDTH = 3
         const val CATEGORY_WIDTH = 14
@@ -23,49 +22,56 @@ class CommandRunner(
         const val MONEY_SCALE = 2
     }
 
-    fun run(command: Command): Int = when (command) {
-        is Command.Help -> {
-            printUsage()
-            0
+    fun run(command: Command): Int =
+        when (command) {
+            is Command.Help -> {
+                printUsage()
+                0
+            }
+            is Command.ListExpenses -> {
+                listExpenses()
+                0
+            }
+            is Command.Add -> {
+                addExpense(command)
+                0
+            }
+            is Command.Delete -> {
+                deleteExpense(command)
+                0
+            }
+            is Command.Update -> {
+                updateExpense(command)
+                0
+            }
+            is Command.Report -> {
+                report(command)
+                0
+            }
         }
-        is Command.ListExpenses -> {
-            listExpenses()
-            0
-        }
-        is Command.Add -> {
-            addExpense(command)
-            0
-        }
-        is Command.Delete -> {
-            deleteExpense(command)
-            0
-        }
-        is Command.Update -> {
-            updateExpense(command)
-            0
-        }
-        is Command.Report -> {
-            report(command)
-            0
-        }
-    }
 
     private fun addExpense(command: Command.Add) {
         val expense = service.add(command.date, command.category, command.amount, command.note)
-        out.println("Added expense #${expense.id}: ${expense.category} ${formatMoney(expense.amount)} " +
-            "on ${expense.date}${if (expense.note.isBlank()) "" else " (${expense.note})"}")
+        out.println(
+            "Added expense #${expense.id}: ${expense.category} ${formatMoney(expense.amount)} " +
+                "on ${expense.date}${if (expense.note.isBlank()) "" else " (${expense.note})"}",
+        )
     }
 
     private fun deleteExpense(command: Command.Delete) {
         val removed = service.delete(command.id)
-        out.println("Deleted expense #${removed.id}: ${removed.category} ${formatMoney(removed.amount)} " +
-            "on ${removed.date}")
+        out.println(
+            "Deleted expense #${removed.id}: ${removed.category} ${formatMoney(removed.amount)} " +
+                "on ${removed.date}",
+        )
     }
 
     private fun updateExpense(command: Command.Update) {
         val updated = service.update(command.id, command.category, command.amount, command.note)
-        out.println("Updated expense #${updated.id}: ${updated.category} ${formatMoney(updated.amount)} " +
-            "on ${updated.date}${if (updated.note.isBlank()) "" else " (${updated.note})"}")
+        out.println(
+            "Updated expense #${updated.id}: ${updated.category} ${formatMoney(updated.amount)} " +
+                "on ${updated.date}${if (updated.note.isBlank()) "" else " (${updated.note})"}",
+        )
     }
 
     private fun listExpenses() {
@@ -82,7 +88,7 @@ class CommandRunner(
         out.println(
             "${expense.id.toString().padEnd(ID_WIDTH)} ${expense.date}  " +
                 "${expense.category.padEnd(CATEGORY_WIDTH)} " +
-                "${formatMoney(expense.amount).padEnd(AMOUNT_WIDTH)} ${expense.note}"
+                "${formatMoney(expense.amount).padEnd(AMOUNT_WIDTH)} ${expense.note}",
         )
     }
 
@@ -103,8 +109,7 @@ class CommandRunner(
         out.println("  Total           ${formatMoney(total)}")
     }
 
-    private fun formatMoney(amount: BigDecimal): String =
-        amount.setScale(MONEY_SCALE).toPlainString()
+    private fun formatMoney(amount: BigDecimal): String = amount.setScale(MONEY_SCALE).toPlainString()
 
     private fun printUsage() {
         out.println("Expense Tracker")

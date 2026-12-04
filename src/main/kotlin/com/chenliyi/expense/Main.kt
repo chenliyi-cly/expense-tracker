@@ -23,7 +23,12 @@ fun run(args: Array<String>): Int = run(args, resolveDataFile(), System.out, Sys
  * Same as [run] with the data file and output streams supplied by the caller, so the
  * exit-code mapping and the error message can be tested without touching the real store.
  */
-fun run(args: Array<String>, dataFile: Path, out: PrintStream, err: PrintStream): Int {
+fun run(
+    args: Array<String>,
+    dataFile: Path,
+    out: PrintStream,
+    err: PrintStream,
+): Int {
     val repository = FileCsvRepository(dataFile)
     val service = ExpenseService(repository)
     val parser = CommandParser()

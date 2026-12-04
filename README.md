@@ -16,7 +16,9 @@ CSV file, and reports spending by category and by month.
 
 ## Requirements
 
-- JDK 21 or later (the build uses the Gradle JVM toolchain set to Java 21).
+- JDK 21 or later (the build uses the Gradle JVM toolchain set to Java 21). If no JDK 21 is
+  installed, Gradle downloads one through the foojay toolchain resolver declared in
+  `settings.gradle.kts`; this is how the JDK 23 leg of the CI matrix builds.
 - The Gradle Wrapper is committed to the repository, including `gradle-wrapper.jar`; no global
   Gradle installation is required.
 
@@ -58,12 +60,21 @@ are ordered, so two builds of the same commit on the same machine with the same 
 identical bytes; that was checked by building twice and comparing SHA-256, not assumed from the
 configuration. Byte-identical output across operating systems is not claimed.
 
-### Static analysis and coverage
+### Continuous integration
 
-`./gradlew build` runs detekt through `check` and writes both coverage reports, so a clean
-clone produces all of the following without extra commands:
+`.github/workflows/ci.yml` runs on every push to `main` and on every pull request. The build job
+is a JDK 21 / JDK 23 matrix: the same `./gradlew build` must pass on both, so a change that only
+works on the newest JDK fails visibly instead of being found later. The 21 leg additionally
+uploads the Kover and detekt reports and the distribution archive, and both legs unpack the
+distribution and run `help` from it.
+
+### Static analysis, formatting and coverage
+
+`./gradlew build` runs detekt and ktlint through `check` and writes both coverage reports, so a
+clean clone produces all of the following without extra commands:
 
 - detekt: `build/reports/detekt/detekt.html`
+- ktlint: reported inline on failure; run `./gradlew ktlintCheck` to see the findings
 - Kover HTML: `build/reports/kover/html/index.html`
 - Kover XML: `build/reports/kover/report.xml`
 
@@ -71,8 +82,15 @@ The individual tasks are still available:
 
 ```bash
 ./gradlew detekt
+./gradlew ktlintCheck     # add ktlintFormat to apply the fixes it can make itself
 ./gradlew koverHtmlReport koverXmlReport
 ```
+
+Formatting is enforced rather than merely recommended: ktlint 12.1.2 checks every `.kt` and
+`.kts` file, and `.editorconfig` pins the line width to 120 so that the formatter and detekt's
+`MaxLineLength` rule agree. Without that agreement ktlint will happily join a lambda onto one
+line that detekt then rejects, which is exactly what happened the first time the two were run
+together.
 
 The build also enforces a quality gate: `koverVerify` fails the build when line coverage drops
 below 90%, so a change that adds untested code cannot pass a green pipeline.
@@ -117,9 +135,14 @@ Non-trivial data structures used for aggregation:
   update, exit codes, edge dates and amounts) and 19 command-line parsing tests (valid commands,
   short and long options, aliases, missing options, invalid dates, amounts and ids, unknown
   commands).
-- Line coverage 95.5% (278/291), branch 84.0%, instruction 93.3%, method 94.4%, class 100%.
+- Line coverage 95.1% (290/305), branch 84.0%, instruction 93.3%, method 94.4%, class 100%.
 - detekt 1.23.8 reports 0 unresolved findings and no suppressions: the CSV parser was split into
   a scanner and a record builder, so the nested state machine no longer needs an exception.
+- ktlint 12.1.2 reports 0 findings across the 18 Kotlin source files and the two build scripts.
+
+The pipeline runs the whole build on both JDK 21 and JDK 23 (matrix), so the toolchain pin is
+tested rather than assumed: on the JDK 23 leg Gradle itself runs on 23 while the toolchain still
+compiles for 21, which is the situation the foojay resolver in `settings.gradle.kts` exists for.
 
 ## Branching model and workflow
 
