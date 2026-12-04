@@ -247,7 +247,9 @@ the leg realistic, `settings.gradle.kts` now declares the foojay toolchain resol
 that only has 23 can download 21 instead of relying on the image's preinstalled JDKs.
 
 Toolchain state: `check` = tests + detekt + ktlint + coverage reports; the pipeline is a 21/23
-matrix; coverage after formatting is 95.1% (290/305), branch 84.0%, 73 tests green.
+matrix; coverage after formatting is 95.1% (290/305), branch 84.0%, 73 tests green. The archive
+hash changed with the reformatting, as it must, and was re-measured: two consecutive clean builds
+of this commit give `A5E72A2F…`.
 
 ## Open items
 
