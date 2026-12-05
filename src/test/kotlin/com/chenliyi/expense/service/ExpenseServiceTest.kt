@@ -63,6 +63,29 @@ class ExpenseServiceTest {
     }
 
     @Test
+    fun `monthly totals are ordered chronologically whatever the insertion order`() {
+        val service = newService()
+        // Deliberately inserted out of order, and spanning two years: if monthlyTotals returned
+        // the HashMap in its own order this assertion would not hold by accident.
+        service.add(LocalDate.of(2026, 3, 4), "food", BigDecimal("3"), "")
+        service.add(LocalDate.of(2025, 12, 31), "food", BigDecimal("1"), "")
+        service.add(LocalDate.of(2026, 1, 15), "food", BigDecimal("2"), "")
+        service.add(LocalDate.of(2026, 2, 1), "housing", BigDecimal("4"), "")
+
+        val months = service.monthlyTotals().keys.toList()
+
+        assertEquals(
+            listOf(
+                YearMonth.of(2025, 12),
+                YearMonth.of(2026, 1),
+                YearMonth.of(2026, 2),
+                YearMonth.of(2026, 3),
+            ),
+            months,
+        )
+    }
+
+    @Test
     fun `category totals sum within one month`() {
         val service = newService()
         service.add(LocalDate.of(2026, 11, 1), "food", BigDecimal("3"), "")
