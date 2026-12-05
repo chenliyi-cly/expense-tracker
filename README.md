@@ -116,6 +116,34 @@ also how the tests keep their data in a temporary directory.
 
 The code is layered so business rules do not depend on the command line or on the storage format:
 
+```mermaid
+flowchart TD
+    main["Main.kt<br/>argument wiring, exit codes"]
+    parser["cli/CommandParser<br/>text → Command"]
+    command["cli/Command<br/>sealed interface"]
+    runner["cli/CommandRunner<br/>Command → text"]
+    service["service/ExpenseService<br/>validation, aggregation"]
+    repo["storage/ExpenseRepository<br/>interface"]
+    filerepo["storage/FileCsvRepository<br/>RFC 4180 reader/writer"]
+    model["model/Expense, model/Categories"]
+    file[("expenses.csv<br/>or EXPENSE_FILE")]
+
+    main --> parser
+    parser --> command
+    command --> runner
+    runner --> service
+    service --> model
+    service --> repo
+    repo -.-> filerepo
+    filerepo --> file
+```
+
+The arrows point the way a call travels: the parser produces a `Command`, the runner executes it
+against the service, and the service reaches storage only through `ExpenseRepository`. The
+dependencies in the other direction do not exist — `service` imports neither `cli` nor
+`java.nio.file`, which is why `ExpenseService` can be tested against any repository and why the
+storage format could be replaced without touching a business rule.
+
 - `model/` — `Expense` domain entity and the fixed `Categories` set with validation.
 - `storage/` — `ExpenseRepository` persistence boundary and the `FileCsvRepository` CSV implementation.
 - `service/` — `ExpenseService`: validation, persistence, deletion and all aggregation logic.
@@ -130,7 +158,7 @@ Non-trivial data structures used for aggregation:
 
 ## Testing and analysis results
 
-- 73 test cases, 0 failures: 54 domain, storage and application tests (validation, aggregation,
+- 77 test cases, 0 failures: 58 domain, storage and application tests (validation, aggregation,
   persistence round-trip including quoting and embedded newlines, ordering, deletion, partial
   update, exit codes, edge dates and amounts) and 19 command-line parsing tests (valid commands,
   short and long options, aliases, missing options, invalid dates, amounts and ids, unknown
@@ -139,6 +167,35 @@ Non-trivial data structures used for aggregation:
 - detekt 1.23.8 reports 0 unresolved findings and no suppressions: the CSV parser was split into
   a scanner and a record builder, so the nested state machine no longer needs an exception.
 - ktlint 12.1.2 reports 0 findings across the 18 Kotlin source files and the two build scripts.
+
+### Mutation testing
+
+Coverage says which lines ran, not whether a test would notice if a line were wrong. To ask the
+second question, `tools/mutation/mutate.py` applies one small change at a time to production code —
+a comparison flipped, a `+1` made `+2`, a `trim()` removed — runs the suite, and restores the file.
+Mutants that make tests fail are killed; the ones that survive are tests that only look thorough.
+
+The list has 14 mutants; 13 are killed, 1 is equivalent, and the equivalent one is not counted in
+the score:
+
+```
+python tools/mutation/mutate.py          # run all
+python tools/mutation/mutate.py --keep 8 # run one
+python tools/mutation/mutate.py --list
+```
+
+The first run found two real gaps, both now covered by tests that the run itself motivated: the
+monthly totals were never checked for *order* (only for per-month values, so returning a `HashMap`
+in hash order passed), and `Categories.isValid` was never called directly, only after the service
+had normalised the category, so its own lowercasing was untested. Both mutants are killed now.
+The remaining survivor was analysed rather than covered: reading a CRLF as two line ends leaves an
+empty record behind, and `findAll` drops records whose fields are all blank, so no test can see a
+difference — it is recorded as equivalent, with the reason, instead of being quietly removed.
+
+This is a hand-written mutant list, not a bytecode mutation tool. PIT and its relatives need
+Kotlin-specific handling because synthetic null checks and final classes turn many mutants invalid,
+and an invalid mutant looks like a bug in the measurement. Fourteen explicit changes take longer
+per mutant but leave nothing to interpret.
 
 The pipeline runs the whole build on both JDK 21 and JDK 23 (matrix), so the toolchain pin is
 tested rather than assumed: on the JDK 23 leg Gradle itself runs on 23 while the toolchain still
