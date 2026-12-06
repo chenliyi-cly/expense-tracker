@@ -166,7 +166,7 @@ Non-trivial data structures used for aggregation:
 - Line coverage 95.1% (290/305), branch 84.0%, instruction 93.3%, method 94.4%, class 100%.
 - detekt 1.23.8 reports 0 unresolved findings and no suppressions: the CSV parser was split into
   a scanner and a record builder, so the nested state machine no longer needs an exception.
-- ktlint 12.1.2 reports 0 findings across the 18 Kotlin source files and the two build scripts.
+- ktlint 12.1.2 reports 0 findings across the 19 Kotlin source files and the two build scripts.
 
 ### Mutation testing
 
