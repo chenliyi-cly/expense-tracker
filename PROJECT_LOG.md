@@ -288,6 +288,35 @@ notices — a wrong arrow is visible in review as a text change.
 Toolchain state: 77 tests, 0 failures; 14 mutants, 13 killed, 1 equivalent; the README carries the
 diagram and the mutation section; the mutation report is written to `build/reports/mutation/`.
 
+### 2026-12-06 — Moving the tag to the commit that is actually being assessed
+
+Status: written at the time.
+
+Observation: `v1.0.0` still pointed at the commit of PR #13. Six merges have landed since — the
+quoted-newline fix, the distribution, the JDK matrix, ktlint, the hash correction, the mutation
+harness and two documentation corrections — so the release that a reader downloads does not
+contain the code the report describes. A tag that trails `main` is worse than no tag: it looks
+authoritative and points at the wrong artefact.
+
+Decision: re-point the annotated tag to the current `main`, rebuild the release from it, and attach
+the distribution archive as a release asset. Reason: the three things the brief asks a reader to
+inspect — the report, the repository and the release — must describe one commit. The release body
+also carries the current numbers instead of November's, and the archive means the release can be
+run without cloning anything.
+
+Alternative considered and rejected: leaving the tag where it is and describing the gap in the
+README. Reason: an explanation of why the tag is stale is not the same thing as a tag that is
+correct, and the second costs two minutes.
+
+Procedure, so it can be repeated: delete the remote tag, tag the target commit again, delete the
+old release, create the release from the new tag, upload the archive — and then verify by cloning
+the tag into an empty directory, building it and running the suite there. The verification is the
+part that matters: what is checked is a fresh copy of the tag, not this working tree with its
+warm caches.
+
+Toolchain state: unchanged from 5 December; the release is rebuilt from the tagged commit with the
+distribution archive attached.
+
 ## Open items
 
 - Ten-minute demonstration: build, tests and analysis run live, followed by questions.
