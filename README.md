@@ -236,6 +236,18 @@ recorded in `PROJECT_LOG.md`; together they showed that a locally green build is
 that the build reproduces elsewhere, and that the ignore rules and the committed wrapper are part
 of the build's correctness rather than incidental housekeeping.
 
+## Use of AI assistance
+
+This project was developed with the help of an AI assistant, used as a coding and writing tool.
+It drafted and refactored the Kotlin sources, drafted tests and the mutation list, reviewed the
+build and CI configuration, ran the build and the measurements, and drafted this file. It did not
+choose the domain, decide the toolchain trade-offs, or accept a change: every change was reviewed
+and accepted before it was committed, and the author is responsible for the content of this
+repository and for being able to explain it. Generated code is disclosed here rather than
+presented as wholly the author's own, in line with section 10 of the brief, which treats
+generated code presented without disclosure as a breach of academic integrity. Third-party
+documentation and libraries are cited under References below.
+
 ## References
 
 - Kotlin Gradle plugin: https://kotlinlang.org/docs/gradle-configure-project.html
