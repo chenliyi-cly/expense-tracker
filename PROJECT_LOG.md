@@ -46,6 +46,7 @@ exposed — the entry names the commit or run that the reasoning attaches to.
 | Release | Annotated tag `v1.0.0` with a GitHub release | Releases page |
 | Distribution | `build` also writes `build/distributions/expense-tracker-1.0.0.zip`; CI unpacks it and runs `help` from the unpacked launcher | `build.gradle.kts`, CI run |
 | Project record | This file, created 2 December 2026; earlier entries reconstructed from the history and marked as such | This file, commit `5e65081` onwards |
+| AI assistance | Disclosed in the README and in the report: what an AI assistant was used for, and what remained the author's decision and responsibility | README, *Use of AI assistance*; report, Section 8 |
 
 ## Branches merged before pull requests were used
 
@@ -317,8 +318,35 @@ warm caches.
 Toolchain state: unchanged from 5 December; the release is rebuilt from the tagged commit with the
 distribution archive attached.
 
-## Open items
+### 2026-12-07 — Disclosing how the work was produced
 
+Status: written at the time.
+
+Observation: section 10 of the brief permits documentation, tutorials and open-source libraries,
+and treats generated code presented as one's own, without disclosure, as a breach of academic
+integrity. Nothing in the submission said how the code and the report were produced. That omission
+is what the section names, and it is also the one thing a reader cannot check from the history:
+the commits show what changed, never who or what drafted it.
+
+Decision: state it explicitly — a section in the README, a section in the report, and this entry —
+that an AI assistant was used as a coding and writing tool, what it was used for (drafting and
+refactoring the sources, tests, the mutation list, build configuration, documentation and the
+report), and what remained the author's: the domain, the toolchain trade-offs, the acceptance of
+every change, and the responsibility for explaining it.
+
+Alternative considered and rejected: leaving it out because the brief never uses the words "AI".
+Reason: the section forbids the substance — presenting generated code as one's own without
+disclosure — not a keyword, and the disclosure costs a paragraph while the omission is the risk.
+
+Alternative considered and rejected: a general statement that tools were used, without saying
+which or for what. Reason: a disclosure that names neither the tool nor its part is not a
+disclosure, and it would read as an attempt to satisfy the wording rather than the requirement.
+
+Toolchain state: unchanged. This entry, the README section and the report section change
+documentation only; no source, test or build file is modified, so the measured numbers of
+5–6 December still describe the code.
+
+## Open items
 - Ten-minute demonstration: build, tests and analysis run live, followed by questions.
 - The tag assessed must be the one that builds and tests cleanly; re-tag after any further
   change rather than moving code under an already-published tag silently.
